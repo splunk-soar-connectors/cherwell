@@ -15,7 +15,9 @@
 CHERWELL_API_TOKEN = "/CherwellAPI/token"
 CHERWELL_API_OBJ_SUMMARY = "/CherwellAPI/api/V1/getbusinessobjectsummary/busobname/{busobname}"
 CHERWELL_API_QUICK_SEARCH_RESULTS = "/CherwellAPI/api/V1/getquicksearchresults"
-CHERWELL_API_GET_OBJECT = "/CherwellAPI/api/V1/getbusinessobject/busobid/{busobid}/publicid/{publicid}"
+CHERWELL_API_GET_OBJECT = (
+    "/CherwellAPI/api/V1/getbusinessobject/busobid/{busobid}/publicid/{publicid}"
+)
 CHERWELL_API_GET_OBJECT_TEMPLATE = "/CherwellAPI/api/V1/GetBusinessObjectTemplate"
 CHERWELL_API_SAVE_OBJECT = "/CherwellAPI/api/V1/SaveBusinessObject"
 CHERWELL_API_GET_OBJECT_SCHEMA = "/CherwellAPI/api/V1/getbusinessobjectschema/busobid/{busobid}"
@@ -29,5 +31,7 @@ CHERWELL_GET_ATTACHMENT = "/CherwellAPI/api/V1/getbusinessobjectattachment/attac
 CHERWELL_GET_USER_RECORD_ID = "/CherwellAPI/api/V1/getuserbyrecid/recid/{recid}"
 CHERWELL_GET_USER_PUBLIC_ID = "/CherwellAPI/api/V1/getuserbypublicid/publicid/{publicid}"
 CHERWELL_LIST_USERS = "/CherwellAPI/api/V1/getlistofusers"
-ERR_MSG_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters."
+ERR_MSG_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters."
+)
 IS_STATE_ENCRYPTED = "encryption"

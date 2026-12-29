@@ -54,7 +54,12 @@ class CherwellConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # A html response, treat it like an error
@@ -84,14 +89,21 @@ class CherwellConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {error_message}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {error_message}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -136,14 +148,18 @@ class CherwellConnector(BaseConnector):
 
             if phantom.is_fail(ret_val) and ret_data == 401:
                 self.debug_print("Old token is not working")
-                ret_val_oauth, token_response = self._get_oauth_token(action_result=action_result, refresh_token=True)
+                ret_val_oauth, token_response = self._get_oauth_token(
+                    action_result=action_result, refresh_token=True
+                )
                 if phantom.is_fail(ret_val_oauth):
                     return ret_val_oauth, token_response
                 ret_val, ret_data = func(self, action_result=action_result, *args, **kwargs)
 
             if phantom.is_fail(ret_val) and ret_data == 401:
                 self.debug_print("Refresh token is also not working, generating new token")
-                ret_val_oauth, token_response = self._get_oauth_token(action_result=action_result, force_new_token=True)
+                ret_val_oauth, token_response = self._get_oauth_token(
+                    action_result=action_result, force_new_token=True
+                )
                 if phantom.is_fail(ret_val_oauth):
                     return ret_val_oauth, token_response
 
@@ -154,7 +170,16 @@ class CherwellConnector(BaseConnector):
         return _handle_authentication
 
     @_make_rest_call_wrapper
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, data=None, form_data=None, method="get"):
+    def _make_rest_call(
+        self,
+        endpoint,
+        action_result,
+        headers=None,
+        params=None,
+        data=None,
+        form_data=None,
+        method="get",
+    ):
         resp_json = None
 
         if not headers:
@@ -168,24 +193,51 @@ class CherwellConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = self._base_url + endpoint
 
         try:
-            r = request_func(url, json=data, data=form_data, headers=headers, params=params, timeout=self._timeout, verify=self._verify)
+            r = request_func(
+                url,
+                json=data,
+                data=form_data,
+                headers=headers,
+                params=params,
+                timeout=self._timeout,
+                verify=self._verify,
+            )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {error_message}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {error_message}"
+                ),
+                resp_json,
+            )
 
         if r.status_code == 401:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Authorization Error: {r.text}"), r.status_code)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Authorization Error: {r.text}"),
+                r.status_code,
+            )
 
         return self._process_response(r, action_result)
 
     @_make_rest_call_wrapper
-    def _make_rest_call_file(self, endpoint, action_result, headers=None, params=None, data=None, form_data=None, method="get"):
+    def _make_rest_call_file(
+        self,
+        endpoint,
+        action_result,
+        headers=None,
+        params=None,
+        data=None,
+        form_data=None,
+        method="get",
+    ):
         # This is used for making a rest call which will return a file (which would just be a string of bytes)
         # No need for as much validation of the output here
 
@@ -204,25 +256,53 @@ class CherwellConnector(BaseConnector):
 
         url = self._base_url + endpoint
         try:
-            r = request_func(url, json=data, data=form_data, headers=headers, params=params, timeout=self._timeout, verify=self._verify)
+            r = request_func(
+                url,
+                json=data,
+                data=form_data,
+                headers=headers,
+                params=params,
+                timeout=self._timeout,
+                verify=self._verify,
+            )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {error_message}"))
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {error_message}"
+                )
+            )
 
         if r.status_code == 401:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error fetching access token: {r.text}"), r.status_code)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error fetching access token: {r.text}"
+                ),
+                r.status_code,
+            )
 
         if r.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, r.content)
-        return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error returned from server: {r.text}"))
+        return RetVal(
+            action_result.set_status(phantom.APP_ERROR, f"Error returned from server: {r.text}")
+        )
 
     def _get_oauth_token(self, action_result, refresh_token=False, force_new_token=False):
         if not self._state.get("access_token") or force_new_token:
             self.debug_print("Generating new token")
-            data = {"grant_type": "password", "client_id": self._client_id, "username": self._username, "password": self._password}
+            data = {
+                "grant_type": "password",
+                "client_id": self._client_id,
+                "username": self._username,
+                "password": self._password,
+            }
         elif refresh_token:
             self.debug_print("Generating new token using refresh token")
-            data = {"grant_type": "refresh_token", "client_id": self._client_id, "refresh_token": self._state.get("refresh_token")}
+            data = {
+                "grant_type": "refresh_token",
+                "client_id": self._client_id,
+                "refresh_token": self._state.get("refresh_token"),
+            }
         else:
             self.debug_print("Using old token")
             return phantom.APP_SUCCESS, self._state.get("access_token")
@@ -231,7 +311,9 @@ class CherwellConnector(BaseConnector):
 
         try:
             endpoint = f"{self._base_url}{CHERWELL_API_TOKEN}"
-            response = requests.post(endpoint, data=data, headers=headers, timeout=self._timeout, verify=self._verify)
+            response = requests.post(
+                endpoint, data=data, headers=headers, timeout=self._timeout, verify=self._verify
+            )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             self.debug_print(f"Error to make request call Error:{error_message}")
@@ -241,14 +323,20 @@ class CherwellConnector(BaseConnector):
                 # Request for fetching new token from refresh token failed, so try fetching new token forcefully
                 return self._get_oauth_token(action_result=action_result, force_new_token=True)
             else:
-                return RetVal(action_result.set_status(phantom.APP_ERROR, "Error fetching token"), response.text)
+                return RetVal(
+                    action_result.set_status(phantom.APP_ERROR, "Error fetching token"),
+                    response.text,
+                )
 
         response_json = response.json()
 
         self._state["access_token"] = response_json["access_token"]
         self._state["refresh_token"] = response_json["refresh_token"]
 
-        return RetVal(action_result.set_status(phantom.APP_SUCCESS, "Successfully fetched token"), self._state.get("access_token"))
+        return RetVal(
+            action_result.set_status(phantom.APP_SUCCESS, "Successfully fetched token"),
+            self._state.get("access_token"),
+        )
 
     def _encrypt_state(self, state):
         if "access_token" in state and "refresh_token" in state:
@@ -296,10 +384,16 @@ class CherwellConnector(BaseConnector):
             return RetVal(ret_val)
 
         field_id = self._get_field_id(response["fieldDefinitions"], "Email")
-        search_request = {"busObId": busobid_cid, "filters": [{"fieldId": field_id, "operator": "eq", "value": email_id}]}
+        search_request = {
+            "busObId": busobid_cid,
+            "filters": [{"fieldId": field_id, "operator": "eq", "value": email_id}],
+        }
 
         ret_val, response = self._make_rest_call(
-            endpoint=CHERWELL_API_GET_SEARCH_RESULT, action_result=action_result, data=search_request, method="post"
+            endpoint=CHERWELL_API_GET_SEARCH_RESULT,
+            action_result=action_result,
+            data=search_request,
+            method="post",
         )
 
         if phantom.is_fail(ret_val):
@@ -309,7 +403,11 @@ class CherwellConnector(BaseConnector):
             recid = response["businessObjects"][0]["busObRecId"]
         except IndexError as ex:
             error_message = self._get_error_message_from_exception(ex)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to find user by that email. Error: {error_message}"))
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to find user by that email. Error: {error_message}"
+                )
+            )
 
         return RetVal(phantom.APP_SUCCESS, recid)
 
@@ -348,7 +446,9 @@ class CherwellConnector(BaseConnector):
         try:
             busobid = response[0]["busObId"]
         except Exception:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "Unable to retrieve Business Object ID"))
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, "Unable to retrieve Business Object ID")
+            )
 
         return RetVal(phantom.APP_SUCCESS, busobid)
 
@@ -380,9 +480,13 @@ class CherwellConnector(BaseConnector):
             if attachment["attachmentType"] != 0:
                 continue  # It's not a file
             endpoint = CHERWELL_GET_ATTACHMENT.format(
-                attachmentid=attachment["attachmentId"], busobid=attachment["busObId"], busobrecid=attachment["busObRecId"]
+                attachmentid=attachment["attachmentId"],
+                busobid=attachment["busObId"],
+                busobrecid=attachment["busObRecId"],
             )
-            ret_val, response = self._make_rest_call_file(endpoint=endpoint, action_result=action_result)
+            ret_val, response = self._make_rest_call_file(
+                endpoint=endpoint, action_result=action_result
+            )
             if phantom.is_fail(ret_val):
                 return ret_val
 
@@ -393,14 +497,21 @@ class CherwellConnector(BaseConnector):
 
             file_name = str(attachment["attachmentFileName"]).replace("\\", "/").rsplit("/", 1)[-1]
             if file_name in {"", ".", ".."}:
-                return action_result.set_status(phantom.APP_ERROR, "Attachment has an invalid file name")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Attachment has an invalid file name"
+                )
             file_path = os.path.join(temp_dir, file_name)
             with open(file_path, "wb+") as fp:
                 fp.write(response)
                 fp.close()
-                success, message, resp = Vault.vault_add(file_location=file_path, container=self.get_container_id())
+                success, message, resp = Vault.vault_add(
+                    file_location=file_path, container=self.get_container_id()
+                )
             if not success:
-                return action_result.set_status(phantom.APP_ERROR, "Unable to add file to vault: {}".format(str(resp["message"])))
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Unable to add file to vault: {}".format(str(resp["message"])),
+                )
 
             attachment.update({"vault_id": resp})
         return phantom.APP_SUCCESS
@@ -427,7 +538,9 @@ class CherwellConnector(BaseConnector):
             return ret_val
         self._mogrify_fields(action_result, response)
         action_result.add_data(response)
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved user information")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved user information"
+        )
 
     def _handle_list_users(self, param):
         self.debug_print(f"In action handler for: {self.get_action_identifier()}")
@@ -436,7 +549,9 @@ class CherwellConnector(BaseConnector):
 
         params = {"loginidfilter": "both"}
 
-        ret_val, response = self._make_rest_call(endpoint=CHERWELL_LIST_USERS, action_result=action_result, params=params)
+        ret_val, response = self._make_rest_call(
+            endpoint=CHERWELL_LIST_USERS, action_result=action_result, params=params
+        )
         if phantom.is_fail(ret_val):
             return ret_val
 
@@ -446,7 +561,9 @@ class CherwellConnector(BaseConnector):
             self._mogrify_fields(action_result, user)
             action_result.add_data(user)
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved the list of users")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved the list of users"
+        )
 
     def _handle_get_attachments(self, param):
         self.debug_print(f"In action handler for: {self.get_action_identifier()}")
@@ -467,7 +584,10 @@ class CherwellConnector(BaseConnector):
         }
 
         ret_val, response = self._make_rest_call(
-            endpoint=CHERWELL_GET_ATTACHMENTS, action_result=action_result, data=attachment_search_body, method="post"
+            endpoint=CHERWELL_GET_ATTACHMENTS,
+            action_result=action_result,
+            data=attachment_search_body,
+            method="post",
         )
         if phantom.is_fail(ret_val):
             return ret_val
@@ -518,7 +638,10 @@ class CherwellConnector(BaseConnector):
 
             self._set_field_values(response["fields"], field_value_map)
             ret_val, response = self._make_rest_call(
-                endpoint=CHERWELL_API_SAVE_OBJECT, action_result=action_result, data=response, method="post"
+                endpoint=CHERWELL_API_SAVE_OBJECT,
+                action_result=action_result,
+                data=response,
+                method="post",
             )
             if phantom.is_fail(ret_val):
                 return ret_val
@@ -530,21 +653,35 @@ class CherwellConnector(BaseConnector):
                 success, message, file_info = Vault.vault_info(vault_id=vault_id)
                 file_info = file_info[0]
                 if not success:
-                    return action_result.set_status(phantom.APP_ERROR, "Unable to retrieve vault file info")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, "Unable to retrieve vault file info"
+                    )
             except Exception as ex:
                 error_message = self._get_error_message_from_exception(ex)
-                return action_result.set_status(phantom.APP_ERROR, f"Unable to retrieve vault file info: {error_message}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to retrieve vault file info: {error_message}"
+                )
             try:
                 file_bytes = open(file_info["path"], "rb").read()
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
-                return action_result.set_status(phantom.APP_ERROR, "Unable to read file", error_message)
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Unable to read file", error_message
+                )
             endpoint = CHERWELL_API_UPLOAD_ATTACHMENT.format(
-                filename=requests.utils.quote(file_info["name"]), busobid=busobid, publicid=public_id, offset="0", totalsize=file_info["size"]
+                filename=requests.utils.quote(file_info["name"]),
+                busobid=busobid,
+                publicid=public_id,
+                offset="0",
+                totalsize=file_info["size"],
             )
             headers = {"Content-Type": "application/octet-stream"}
             ret_val, response = self._make_rest_call(
-                endpoint=endpoint, action_result=action_result, form_data=file_bytes, headers=headers, method="post"
+                endpoint=endpoint,
+                action_result=action_result,
+                form_data=file_bytes,
+                headers=headers,
+                method="post",
             )
             if phantom.is_fail(ret_val):
                 return ret_val
@@ -585,7 +722,10 @@ class CherwellConnector(BaseConnector):
 
         # Then we need to get the template for an incident
         ret_val, response = self._make_rest_call(
-            endpoint=CHERWELL_API_GET_OBJECT_TEMPLATE, action_result=action_result, data=body, method="post"
+            endpoint=CHERWELL_API_GET_OBJECT_TEMPLATE,
+            action_result=action_result,
+            data=body,
+            method="post",
         )
         if phantom.is_fail(ret_val):
             return ret_val
@@ -602,7 +742,9 @@ class CherwellConnector(BaseConnector):
         body = {"busObId": busobid_incident, "fields": fields}
 
         # After modifying the tempalte, now POST it over
-        ret_val, response = self._make_rest_call(endpoint=CHERWELL_API_SAVE_OBJECT, action_result=action_result, data=body, method="post")
+        ret_val, response = self._make_rest_call(
+            endpoint=CHERWELL_API_SAVE_OBJECT, action_result=action_result, data=body, method="post"
+        )
         if phantom.is_fail(ret_val):
             return ret_val
 
@@ -648,7 +790,10 @@ class CherwellConnector(BaseConnector):
         search_query = {"busObIds": [busobid], "searchText": search_text}
 
         ret_val, response = self._make_rest_call(
-            endpoint=CHERWELL_API_QUICK_SEARCH_RESULTS, action_result=action_result, method="post", data=search_query
+            endpoint=CHERWELL_API_QUICK_SEARCH_RESULTS,
+            action_result=action_result,
+            method="post",
+            data=search_query,
         )
         if phantom.is_fail(ret_val):
             return ret_val
@@ -742,7 +887,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
