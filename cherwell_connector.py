@@ -28,7 +28,7 @@ from phantom.base_connector import BaseConnector
 from requests.structures import CaseInsensitiveDict
 
 # Usage of the consts file is recommended
-from cherwell_consts import *
+import cherwell_consts as consts
 
 
 class RetVal(tuple):
@@ -310,7 +310,7 @@ class CherwellConnector(BaseConnector):
         headers = {"Content-Type": "application/x-www-form-urlencoded"}
 
         try:
-            endpoint = f"{self._base_url}{CHERWELL_API_TOKEN}"
+            endpoint = f"{self._base_url}{consts.CHERWELL_API_TOKEN}"
             response = requests.post(
                 endpoint, data=data, headers=headers, timeout=self._timeout, verify=self._verify
             )
@@ -349,14 +349,14 @@ class CherwellConnector(BaseConnector):
                 state["refresh_token"] = encryption_helper.encrypt(  # pylint: disable=E1101
                     json.dumps(refresh_token), self.asset_id
                 )
-                state[IS_STATE_ENCRYPTED] = True
+                state[consts.IS_STATE_ENCRYPTED] = True
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
                 self.debug_print(f"Error occurred while encrypting the token: {error_message}")
         return state
 
     def _decrypt_state(self, state):
-        if state.get(IS_STATE_ENCRYPTED, False):
+        if state.get(consts.IS_STATE_ENCRYPTED, False):
             return state
         if "access_token" in state and "refresh_token" in state:
             try:
@@ -378,7 +378,7 @@ class CherwellConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return RetVal(ret_val)
 
-        endpoint = CHERWELL_API_GET_OBJECT_SCHEMA.format(busobid=busobid_cid)
+        endpoint = consts.CHERWELL_API_GET_OBJECT_SCHEMA.format(busobid=busobid_cid)
         ret_val, response = self._make_rest_call(endpoint=endpoint, action_result=action_result)
         if phantom.is_fail(response):
             return RetVal(ret_val)
@@ -390,7 +390,7 @@ class CherwellConnector(BaseConnector):
         }
 
         ret_val, response = self._make_rest_call(
-            endpoint=CHERWELL_API_GET_SEARCH_RESULT,
+            endpoint=consts.CHERWELL_API_GET_SEARCH_RESULT,
             action_result=action_result,
             data=search_request,
             method="post",
@@ -417,7 +417,7 @@ class CherwellConnector(BaseConnector):
         :return: error message
         """
         error_code = None
-        error_msg = ERR_MSG_UNAVAILABLE
+        error_msg = consts.ERR_MSG_UNAVAILABLE
 
         try:
             if hasattr(e, "args"):
@@ -438,7 +438,7 @@ class CherwellConnector(BaseConnector):
 
     def _get_busobid(self, action_result, bus_obj):
         self.debug_print("In _get_busobid")
-        endpoint = CHERWELL_API_OBJ_SUMMARY.format(busobname=bus_obj)
+        endpoint = consts.CHERWELL_API_OBJ_SUMMARY.format(busobname=bus_obj)
         ret_val, response = self._make_rest_call(endpoint=endpoint, action_result=action_result)
         if phantom.is_fail(ret_val):
             return RetVal(ret_val)
@@ -479,7 +479,7 @@ class CherwellConnector(BaseConnector):
         for attachment in attachments:
             if attachment["attachmentType"] != 0:
                 continue  # It's not a file
-            endpoint = CHERWELL_GET_ATTACHMENT.format(
+            endpoint = consts.CHERWELL_GET_ATTACHMENT.format(
                 attachmentid=attachment["attachmentId"],
                 busobid=attachment["busObId"],
                 busobrecid=attachment["busObRecId"],
@@ -531,7 +531,7 @@ class CherwellConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
         user_record_id = param["id"]
-        endpoint = CHERWELL_GET_USER_RECORD_ID.format(recid=user_record_id)
+        endpoint = consts.CHERWELL_GET_USER_RECORD_ID.format(recid=user_record_id)
 
         ret_val, response = self._make_rest_call(endpoint=endpoint, action_result=action_result)
         if phantom.is_fail(ret_val):
@@ -550,7 +550,7 @@ class CherwellConnector(BaseConnector):
         params = {"loginidfilter": "both"}
 
         ret_val, response = self._make_rest_call(
-            endpoint=CHERWELL_LIST_USERS, action_result=action_result, params=params
+            endpoint=consts.CHERWELL_LIST_USERS, action_result=action_result, params=params
         )
         if phantom.is_fail(ret_val):
             return ret_val
@@ -584,7 +584,7 @@ class CherwellConnector(BaseConnector):
         }
 
         ret_val, response = self._make_rest_call(
-            endpoint=CHERWELL_GET_ATTACHMENTS,
+            endpoint=consts.CHERWELL_GET_ATTACHMENTS,
             action_result=action_result,
             data=attachment_search_body,
             method="post",
@@ -630,7 +630,7 @@ class CherwellConnector(BaseConnector):
             return ret_val
 
         if field_value_map:
-            endpoint = CHERWELL_API_GET_OBJECT.format(busobid=busobid, publicid=public_id)
+            endpoint = consts.CHERWELL_API_GET_OBJECT.format(busobid=busobid, publicid=public_id)
 
             ret_val, response = self._make_rest_call(endpoint=endpoint, action_result=action_result)
             if phantom.is_fail(ret_val):
@@ -638,7 +638,7 @@ class CherwellConnector(BaseConnector):
 
             self._set_field_values(response["fields"], field_value_map)
             ret_val, response = self._make_rest_call(
-                endpoint=CHERWELL_API_SAVE_OBJECT,
+                endpoint=consts.CHERWELL_API_SAVE_OBJECT,
                 action_result=action_result,
                 data=response,
                 method="post",
@@ -668,7 +668,7 @@ class CherwellConnector(BaseConnector):
                 return action_result.set_status(
                     phantom.APP_ERROR, "Unable to read file", error_message
                 )
-            endpoint = CHERWELL_API_UPLOAD_ATTACHMENT.format(
+            endpoint = consts.CHERWELL_API_UPLOAD_ATTACHMENT.format(
                 filename=requests.utils.quote(file_info["name"]),
                 busobid=busobid,
                 publicid=public_id,
@@ -722,7 +722,7 @@ class CherwellConnector(BaseConnector):
 
         # Then we need to get the template for an incident
         ret_val, response = self._make_rest_call(
-            endpoint=CHERWELL_API_GET_OBJECT_TEMPLATE,
+            endpoint=consts.CHERWELL_API_GET_OBJECT_TEMPLATE,
             action_result=action_result,
             data=body,
             method="post",
@@ -743,7 +743,10 @@ class CherwellConnector(BaseConnector):
 
         # After modifying the tempalte, now POST it over
         ret_val, response = self._make_rest_call(
-            endpoint=CHERWELL_API_SAVE_OBJECT, action_result=action_result, data=body, method="post"
+            endpoint=consts.CHERWELL_API_SAVE_OBJECT,
+            action_result=action_result,
+            data=body,
+            method="post",
         )
         if phantom.is_fail(ret_val):
             return ret_val
@@ -765,7 +768,7 @@ class CherwellConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return ret_val
 
-        endpoint = CHERWELL_API_GET_OBJECT.format(busobid=busobid, publicid=public_id)
+        endpoint = consts.CHERWELL_API_GET_OBJECT.format(busobid=busobid, publicid=public_id)
 
         ret_val, response = self._make_rest_call(endpoint=endpoint, action_result=action_result)
         if phantom.is_fail(ret_val):
@@ -790,7 +793,7 @@ class CherwellConnector(BaseConnector):
         search_query = {"busObIds": [busobid], "searchText": search_text}
 
         ret_val, response = self._make_rest_call(
-            endpoint=CHERWELL_API_QUICK_SEARCH_RESULTS,
+            endpoint=consts.CHERWELL_API_QUICK_SEARCH_RESULTS,
             action_result=action_result,
             method="post",
             data=search_query,
