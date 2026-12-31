@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 2.0.2 <br>
 Product Vendor: Cherwell Software <br>
 Product Name: Cherwell <br>
-Minimum Product Version: 5.2.0
+Minimum Product Version: 7.0.0
 
 This app implements various ticketing actions on Cherwell
 
